@@ -1,0 +1,72 @@
+# CSS5230 Group 6 — Duolingo Learner Engagement
+
+## Contents
+
+`CSS5230_Group6_Full_Analysis.ipynb` is the complete, self-contained analysis. It includes the calculations, plots, preprocessing helpers and model classes. No separate `.py` files are required. Saved outputs are included in the notebook for review without running it.
+
+## Folder layout
+
+Keep these folders together when downloading or moving the submission:
+
+```text
+submission/
+├── Code/
+│   ├── CSS5230_Group6_Full_Analysis.ipynb
+│   └── README.md
+├── dataset/
+│   ├── raw/data_en_es/
+│   └── processed/
+└── material/
+    ├── WP01_Data/
+    ├── WP02_Clustering/
+    ├── WP03_Linear_Regression/
+    ├── WP04_Random_Forest/
+    └── WP05_SHAP/
+```
+
+All paths are relative to the submission folder. Do not download or move `Code/` alone. The notebook locates the project from the current working directory; open it from the submission root or `Code/`.
+
+## Environment
+
+Verified with Python 3.13.5. Use a fresh Python 3.13 environment and install the following verified package versions in that environment:
+
+```sh
+python -m pip install numpy==2.1.3 pandas==2.2.3 scipy==1.15.3 scikit-learn==1.6.1 joblib==1.4.2 matplotlib==3.10.0 seaborn==0.13.2 threadpoolctl==3.5.0 shap==0.48.0 slicer==0.0.8 numba==0.61.0 llvmlite==0.44.0 ipykernel==6.29.5 matplotlib-inline==0.1.6
+```
+
+For VS Code, install the Microsoft Python and Jupyter extensions. Select this same Python environment as the notebook kernel. The kernel name on the original author's computer is only a local label; another computer can use its own environment with the listed versions.
+
+## Run
+
+1. Open the submission folder in VS Code.
+2. Open `Code/CSS5230_Group6_Full_Analysis.ipynb`.
+3. Select the environment above using **Select Kernel**.
+4. Choose **Restart Kernel and Run All Cells**, or execute cells from top to bottom.
+
+Run all Parts in order from a fresh kernel. Model definitions in earlier cells are required to load the supplied serialized models. The notebook registers their original module names in memory; it does not create or require external Python modules. Five-fold validation and repeated model fitting take longer than viewing the saved results.
+
+## Analysis sections
+
+| Part | Analysis |
+|---|---|
+| 1 | Parse raw exercises, prepare learner features and the fixed split, and perform EDA. |
+| 2 | Compare K = 2–8, assess initialization stability, fit K = 3 on training learners, assign test learners, and visualize profiles. |
+| 3 | Compare linear regression with original features (A) and additional cluster indicators (B). |
+| 4 | Tune and compare random forests A/B, evaluate test predictions, and compute permutation importance and paired bootstrap differences. |
+| 5 | Explain the supplied fixed RF-A model with SHAP and verify reproduction and additivity. |
+
+## Inputs and outputs
+
+Inputs are read from `dataset/`. The sample contains 2,068 training learners and 517 test learners. The raw, unimputed learner feature table is used for fold-local imputation. The dataset snapshot is checked for consistency before modeling.
+
+Running the notebook regenerates files under `material/<part>/outputs/` and may replace existing generated outputs there. It reads the fixed clustering handoff under `material/WP02_Clustering/handoff/` and the fixed RF-A model and comparison files under `material/WP05_SHAP/inputs/`; those fixed inputs are not overwritten. Part 1 writes regenerated data to `material/WP01_Data/outputs/data/`, not to the shared `dataset/processed/` snapshot.
+
+Figures appear below their cells and are also saved under `material/`. Part 2 produces only the three clustering figures used in the report: K selection, activity composition, and PCA. Initialization stability and future activity are still calculated numerically.
+
+## Validation and interpretation
+
+- Fit imputation, scaling and K-Means on training learners only; assign test learners without refitting.
+- For regression cross-validation, refit preprocessing and clustering inside each training fold. Do not reuse fixed full-training cluster labels. K = 3 was selected on the outer training set, so CV results are conditional on that choice.
+- PCA is used only for display; clustering uses all 11 early features. Later activity is excluded from clustering inputs and K selection.
+- C2 has only six test learners, so its descriptive results are uncertain. No observed activity in days 10–29 does not establish permanent dropout.
+- SHAP contributions describe the fitted model and do not establish causal effects.
